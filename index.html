@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACK — The Infinite Color</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #000000;
+      --off-black: #0a0a0a;
+      --deep: #111111;
+      --mid: #1a1a1a;
+      --surface: #222222;
+      --white: #ffffff;
+      --off-white: #f0ede8;
+      --cream: #e8e2d9;
+      --gold: #c9a96e;
+      --gold-light: #e8c97e;
+      --gray: #888888;
+      --light-gray: #bbbbbb;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--off-white);
+      font-family: 'DM Sans', sans-serif;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 40px; height: 40px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+    }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 6px; height: 6px; }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 60px; height: 60px; border-color: var(--gold); }
+
+    nav, section, footer, .marquee-section { position: relative; z-index: 1; }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9000;
+      opacity: 0.5;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 60px;
+      mix-blend-mode: difference;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.3em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* ── HERO ── */
+    #hero {
+      height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 20% 50%, #1a1a1a 0%, #000 60%);
+    }
+    .hero-lines {
+      position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 79px,
+        rgba(255,255,255,0.03) 80px
+      );
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 30px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(8rem, 20vw, 22rem);
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      opacity: 0;
+      transform: translateY(60px);
+      animation: fadeUp 1.2s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    .hero-title .color-word {
+      display: inline-block;
+      transition: color 0.8s ease, text-shadow 0.8s ease;
+    }
+    .hero-title span {
+      display: block;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+      color: transparent;
+      font-size: clamp(3rem, 8vw, 9rem);
+      letter-spacing: 0.3em;
+    }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      color: var(--light-gray);
+      margin-top: 24px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s 1s forwards;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0; animation: fadeUp 1s 1.5s forwards;
+    }
+    .scroll-hint span {
+      font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gray);
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-section {
+      padding: 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      overflow: hidden;
+      background: var(--deep);
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .marquee-item {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      padding: 18px 40px;
+      color: var(--gray);
+      display: flex; align-items: center; gap: 40px;
+    }
+    .marquee-dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+    /* ── SECTION BASE ── */
+    section { position: relative; }
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .section-label::before {
+      content: '';
+      width: 30px; height: 1px;
+      background: var(--gold);
+    }
+
+    /* ── MANIFESTO ── */
+    #manifesto {
+      padding: 160px 60px;
+      max-width: 1400px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1.5fr; gap: 100px; align-items: center;
+    }
+    .manifesto-left { position: sticky; top: 200px; }
+    .manifesto-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12rem;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+    }
+    .manifesto-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      line-height: 1;
+      margin-top: -20px;
+    }
+    .manifesto-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 2vw, 1.5rem);
+      line-height: 1.9;
+      color: var(--light-gray);
+      font-weight: 300;
+    }
+    .manifesto-text p { margin-bottom: 2em; }
+    .manifesto-text strong {
+      font-style: italic;
+      color: var(--off-white);
+      font-weight: 400;
+    }
+
+    /* ── CARDS ── */
+    #meanings {
+      padding: 60px 60px 160px;
+      max-width: 1400px; margin: 0 auto;
+    }
+    .meanings-header { margin-bottom: 80px; }
+    .meanings-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      line-height: 1;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .card {
+      background: var(--deep);
+      padding: 60px 40px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.5s;
+      cursor: none;
+    }
+    .card::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 100%; height: 0;
+      background: var(--gold);
+      transition: height 0.5s cubic-bezier(0.16,1,0.3,1);
+      opacity: 0.08;
+    }
+    .card:hover { background: var(--mid); }
+    .card:hover::before { height: 100%; }
+    .card-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+      margin-bottom: 30px;
+      display: block;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--off-white);
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--gray);
+    }
+    .card-icon {
+      position: absolute; top: 40px; right: 40px;
+      font-size: 2rem;
+      opacity: 0.3;
+    }
+
+    /* ── FULL BLEED QUOTE ── */
+    #quote {
+      padding: 200px 60px;
+      text-align: center;
+      background: var(--deep);
+      position: relative; overflow: hidden;
+    }
+    #quote::before {
+      content: '"';
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 60vw;
+      color: rgba(255,255,255,0.015);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .quote-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 4vw, 3.5rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.5;
+      max-width: 900px; margin: 0 auto;
+      color: var(--off-white);
+      position: relative; z-index: 1;
+    }
+    .quote-attr {
+      margin-top: 40px;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* ── WORLD OF BLACK ── */
+    #world {
+      padding: 160px 60px;
+      max-width: 1400px; margin: 0 auto;
+    }
+    .world-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 80px; }
+    .world-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      line-height: 1;
+    }
+    .world-desc {
+      max-width: 400px;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--gray);
+    }
+    .world-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 300px 300px;
+      gap: 2px;
+    }
+    .world-item {
+      position: relative; overflow: hidden;
+      background: var(--deep);
+    }
+    .world-item:first-child { grid-row: 1 / 3; }
+    .world-item-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 40px;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+      transition: background 0.5s;
+    }
+    .world-item:hover .world-item-inner { background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.3) 100%); }
+    .world-item-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .world-item:hover .world-item-bg { transform: scale(1.05); }
+
+    /* gradient backgrounds for world items */
+    .wb-1 { background: radial-gradient(ellipse at 30% 70%, #2a1a0a, #0a0a0a); }
+    .wb-2 { background: radial-gradient(ellipse at 70% 30%, #0a0a1a, #0a0a0a); }
+    .wb-3 { background: radial-gradient(ellipse at 30% 30%, #1a0a1a, #0a0a0a); }
+    .wb-4 { background: radial-gradient(ellipse at 70% 70%, #0a1a0a, #0a0a0a); }
+    .wb-5 { background: radial-gradient(ellipse at 50% 50%, #1a1a0a, #0a0a0a); }
+
+    .wi-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .wi-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--off-white);
+    }
+    .wi-desc {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-top: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .world-item:hover .wi-desc { opacity: 1; transform: translateY(0); }
+
+    /* ── SPECTRUM ── */
+    #spectrum {
+      padding: 120px 60px;
+      background: var(--white);
+      overflow: hidden;
+    }
+    .spectrum-inner { max-width: 1400px; margin: 0 auto; }
+    .spectrum-label { color: var(--black); opacity: 0.4; }
+    .spectrum-label::before { background: var(--black); }
+    .spectrum-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 7rem);
+      line-height: 1;
+      color: var(--black);
+      margin-bottom: 80px;
+    }
+    .spectrum-swatches {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      height: 200px;
+      gap: 2px;
+      margin-bottom: 40px;
+    }
+    .swatch {
+      position: relative;
+      transition: flex 0.5s cubic-bezier(0.16,1,0.3,1);
+      cursor: none;
+    }
+    .swatch:hover { flex: 3; }
+    .swatch-label {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .swatch:hover .swatch-label { opacity: 1; }
+
+    .swatch-0 { background: #000000; }
+    .swatch-0 .swatch-label { color: #fff; }
+    .swatch-1 { background: #1a1a1a; }
+    .swatch-1 .swatch-label { color: #fff; }
+    .swatch-2 { background: #2d2d2d; }
+    .swatch-2 .swatch-label { color: #fff; }
+    .swatch-3 { background: #4a4a4a; }
+    .swatch-3 .swatch-label { color: #fff; }
+    .swatch-4 { background: #666666; }
+    .swatch-4 .swatch-label { color: #fff; }
+    .swatch-5 { background: #999999; }
+    .swatch-5 .swatch-label { color: #000; }
+    .swatch-6 { background: #cccccc; }
+    .swatch-6 .swatch-label { color: #000; }
+
+    .spectrum-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-style: italic;
+      color: var(--black);
+      opacity: 0.6;
+      max-width: 600px;
+    }
+
+    /* ── FINALE ── */
+    #finale {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 60px;
+      position: relative; overflow: hidden;
+    }
+    .finale-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, #111 0%, #000 70%);
+    }
+    .finale-rings {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 50%;
+      animation: ringPulse 4s ease-in-out infinite;
+    }
+    .ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+    .ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 0.5s; }
+    .ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 1s; }
+    .ring:nth-child(4) { width: 900px; height: 900px; animation-delay: 1.5s; }
+    .ring:nth-child(5) { width: 1100px; height: 1100px; animation-delay: 2s; }
+
+    .finale-content { position: relative; z-index: 2; }
+    .finale-eyebrow {
+      font-size: 0.65rem; letter-spacing: 0.5em; text-transform: uppercase; color: var(--gold);
+      margin-bottom: 30px;
+    }
+    .finale-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 15vw, 16rem);
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 0%, #888 50%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .finale-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      font-style: italic;
+      color: var(--gray);
+      max-width: 500px;
+      margin: 30px auto 0;
+      line-height: 1.7;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 60px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--black);
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem; letter-spacing: 0.3em;
+      color: var(--gold);
+    }
+    .footer-copy { font-size: 0.75rem; color: var(--gray); letter-spacing: 0.1em; }
+
+    .social-links {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .social-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 50%;
+      color: var(--gray);
+      text-decoration: none;
+      transition: border-color 0.3s, color 0.3s, transform 0.3s, background 0.3s;
+      cursor: none;
+    }
+    .social-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-3px);
+      background: rgba(201,169,110,0.08);
+    }
+    .social-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.35s; }
+    .reveal-delay-4 { transition-delay: 0.5s; }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.02); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 24px 30px; }
+      .nav-links { display: none; }
+      #manifesto { grid-template-columns: 1fr; padding: 100px 30px; gap: 40px; }
+      .manifesto-left { position: static; }
+      #meanings { padding: 40px 30px 100px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      #world { padding: 100px 30px; }
+      .world-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+      .world-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .world-item:first-child { grid-row: auto; }
+      #spectrum { padding: 80px 30px; }
+      .spectrum-swatches { height: 120px; }
+      #quote { padding: 120px 30px; }
+      footer { flex-direction: column; gap: 20px; padding: 40px 30px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">BLACK</a>
+    <ul class="nav-links">
+      <li><a href="#manifesto">About</a></li>
+      <li><a href="#meanings">Meanings</a></li>
+      <li><a href="#world">World</a></li>
+      <li><a href="#spectrum">Spectrum</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">The infinite color</p>
+      <h1 class="hero-title">
+        <span class="color-word" id="blackWord">BLACK</span>
+        <span>BEYOND DARKNESS</span>
+      </h1>
+      <p class="hero-subtitle">Not the absence of color — the presence of everything.</p>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <!-- Duplicate for infinite loop -->
+      <div class="marquee-item">ELEGANCE <span class="marquee-dot"></span></div>
+      <div class="marquee-item">MYSTERY <span class="marquee-dot"></span></div>
+      <div class="marquee-item">POWER <span class="marquee-dot"></span></div>
+      <div class="marquee-item">AUTHORITY <span class="marquee-dot"></span></div>
+      <div class="marquee-item">SOPHISTICATION <span class="marquee-dot"></span></div>
+      <div class="marquee-item">DEPTH <span class="marquee-dot"></span></div>
+      <div class="marquee-item">TIMELESS <span class="marquee-dot"></span></div>
+      <div class="marquee-item">INFINITE <span class="marquee-dot"></span></div>
+      <div class="marquee-item">ELEGANCE <span class="marquee-dot"></span></div>
+      <div class="marquee-item">MYSTERY <span class="marquee-dot"></span></div>
+      <div class="marquee-item">POWER <span class="marquee-dot"></span></div>
+      <div class="marquee-item">AUTHORITY <span class="marquee-dot"></span></div>
+      <div class="marquee-item">SOPHISTICATION <span class="marquee-dot"></span></div>
+      <div class="marquee-item">DEPTH <span class="marquee-dot"></span></div>
+      <div class="marquee-item">TIMELESS <span class="marquee-dot"></span></div>
+      <div class="marquee-item">INFINITE <span class="marquee-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <section id="manifesto">
+    <div class="manifesto-left reveal">
+      <div class="manifesto-number">01</div>
+      <div class="section-label">Manifesto</div>
+      <h2 class="manifesto-heading">What Is Black?</h2>
+    </div>
+    <div class="manifesto-text reveal reveal-delay-2">
+      <p>Black is not a color that surrenders. It does not fade, it does not compromise, it does not apologize. <strong>It simply exists — with total confidence.</strong></p>
+      <p>In the language of physics, black absorbs all visible wavelengths of light. It takes everything in and gives nothing back. Yet in this very act of absorption lies its greatest power — <strong>black holds everything inside it.</strong></p>
+      <p>Civilizations have feared it, worshipped it, worn it, painted with it, written in it. From the ink that carries thoughts across generations to the night sky that holds entire galaxies — <strong>black has always been where meaning lives.</strong></p>
+      <p>This is its story.</p>
+    </div>
+  </section>
+
+  <!-- MEANINGS CARDS -->
+  <section id="meanings">
+    <div class="meanings-header">
+      <div class="section-label reveal">Interpretations</div>
+      <h2 class="meanings-title reveal reveal-delay-1">Black Means<br/>Everything.</h2>
+    </div>
+    <div class="cards-grid">
+      <div class="card reveal">
+        <span class="card-icon">⚡</span>
+        <span class="card-num">01</span>
+        <h3 class="card-title">Power & Authority</h3>
+        <p class="card-desc">From judicial robes to CEO suits, black signals absolute authority. It projects strength without screaming it — a language spoken fluently by those who need no introduction.</p>
+      </div>
+      <div class="card reveal reveal-delay-1">
+        <span class="card-icon">🌑</span>
+        <span class="card-num">02</span>
+        <h3 class="card-title">Mystery & Depth</h3>
+        <p class="card-desc">Black keeps secrets. It creates intrigue, draws you closer, makes you wonder. The darkest corners of the universe are black — and within them, the most magnificent things are born.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <span class="card-icon">💎</span>
+        <span class="card-num">03</span>
+        <h3 class="card-title">Luxury & Refinement</h3>
+        <p class="card-desc">Black Amex. Black label. Blacktie. The world's most premium tier is always cloaked in black. Its simplicity reads as extravagance — a contradiction only black can pull off.</p>
+      </div>
+      <div class="card reveal reveal-delay-1">
+        <span class="card-icon">🎭</span>
+        <span class="card-num">04</span>
+        <h3 class="card-title">Grief & Silence</h3>
+        <p class="card-desc">Black holds space for what words cannot. In mourning, it speaks a universal language of respect and solemnity. It teaches us that silence, too, has its own profound eloquence.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <span class="card-icon">✨</span>
+        <span class="card-num">05</span>
+        <h3 class="card-title">Rebellion & Edge</h3>
+        <p class="card-desc">Every counter-culture chose black. Punk, goth, beatnik — those who refused conformity wore black as armor and manifesto. It says: "I define myself on my own terms."</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <span class="card-icon">🎨</span>
+        <span class="card-num">06</span>
+        <h3 class="card-title">Canvas & Creation</h3>
+        <p class="card-desc">Before the first mark, there is black. The empty canvas, the unlit stage, the silent room before music fills it. Black is the fertile void from which all creation emerges.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <section id="quote">
+    <div class="section-label reveal" style="justify-content: center;">Philosophy</div>
+    <blockquote class="quote-text reveal reveal-delay-1">
+      "Black is not sad. Bright colors are what depresses me. They're so loud. Black is restful."
+    </blockquote>
+    <p class="quote-attr reveal reveal-delay-2">— Coco Chanel</p>
+  </section>
+
+  <!-- WORLD OF BLACK -->
+  <section id="world">
+    <div class="world-header">
+      <div>
+        <div class="section-label reveal">Culture & Context</div>
+        <h2 class="world-title reveal reveal-delay-1">The World<br/>Wears Black</h2>
+      </div>
+      <p class="world-desc reveal reveal-delay-2">From the cosmos to the canvas, from the courtroom to the concert stage — black is everywhere that matters.</p>
+    </div>
+    <div class="world-grid">
+      <div class="world-item reveal">
+        <div class="world-item-bg wb-1"></div>
+        <div class="world-item-inner">
+          <p class="wi-label">Universe</p>
+          <h3 class="wi-title">The Cosmic Void</h3>
+          <p class="wi-desc">97% of the visible universe is dark matter and dark energy — vast, black, and full of unseen forces that hold everything together.</p>
+        </div>
+      </div>
+      <div class="world-item reveal reveal-delay-1">
+        <div class="world-item-bg wb-2"></div>
+        <div class="world-item-inner">
+          <p class="wi-label">Fashion</p>
+          <h3 class="wi-title">The Little Black Dress</h3>
+          <p class="wi-desc">Chanel's 1926 design became the uniform of modern elegance.</p>
+        </div>
+      </div>
+      <div class="world-item reveal reveal-delay-2">
+        <div class="world-item-bg wb-3"></div>
+        <div class="world-item-inner">
+          <p class="wi-label">Art</p>
+          <h3 class="wi-title">Black Paintings</h3>
+          <p class="wi-desc">Goya's darkest works. Rothko's infinite fields. Ad Reinhardt's "ultimate" paintings — all in black.</p>
+        </div>
+      </div>
+      <div class="world-item reveal reveal-delay-2">
+        <div class="world-item-bg wb-4"></div>
+        <div class="world-item-inner">
+          <p class="wi-label">Justice</p>
+          <h3 class="wi-title">The Black Robe</h3>
+          <p class="wi-desc">Worn by judges worldwide — a symbol that justice stands apart from wealth, status, and color.</p>
+        </div>
+      </div>
+      <div class="world-item reveal reveal-delay-3">
+        <div class="world-item-bg wb-5"></div>
+        <div class="world-item-inner">
+          <p class="wi-label">Music</p>
+          <h3 class="wi-title">Black Notes</h3>
+          <p class="wi-desc">The sharps and flats — the accidentals that create jazz, blues, and soul. Music's edge lives on the black keys.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECTRUM -->
+  <section id="spectrum">
+    <div class="spectrum-inner">
+      <div class="section-label spectrum-label reveal">The Gradient</div>
+      <h2 class="spectrum-title reveal reveal-delay-1">Fifty Shades.<br/>One Truth.</h2>
+      <div class="spectrum-swatches reveal reveal-delay-2">
+        <div class="swatch swatch-0"><span class="swatch-label">Absolute Black</span></div>
+        <div class="swatch swatch-1"><span class="swatch-label">Midnight</span></div>
+        <div class="swatch swatch-2"><span class="swatch-label">Obsidian</span></div>
+        <div class="swatch swatch-3"><span class="swatch-label">Onyx</span></div>
+        <div class="swatch swatch-4"><span class="swatch-label">Charcoal</span></div>
+        <div class="swatch swatch-5"><span class="swatch-label">Ash</span></div>
+        <div class="swatch swatch-6"><span class="swatch-label">Silver Dawn</span></div>
+      </div>
+      <p class="spectrum-desc reveal reveal-delay-3">Even in its departure, black defines the gradient — every shade of grey is just black, letting in a little light.</p>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section id="finale">
+    <div class="finale-bg"></div>
+    <div class="finale-rings">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+    </div>
+    <div class="finale-content">
+      <p class="finale-eyebrow reveal">The end. The beginning.</p>
+      <h2 class="finale-title reveal reveal-delay-1">ETERNAL</h2>
+      <p class="finale-sub reveal reveal-delay-2">Black was here before the first star was born. It will remain long after the last light fades. It is the original and the ultimate.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">BLACK</span>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <span class="footer-copy">The infinite color — an exploration</span>
+      <span class="footer-copy" style="opacity:0.5;">Built with 🤍 by Amandeep Singh</span>
+      <div class="social-links">
+        <!-- LinkedIn -->
+        <a class="social-btn" href="https://linkedin.com/in/singhamandeep33110" target="_blank" title="LinkedIn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+        </a>
+        <!-- GitHub -->
+        <a class="social-btn" href="https://github.com/singhhamandeep" target="_blank" title="GitHub">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+          </svg>
+        </a>
+        <!-- Instagram -->
+        <a class="social-btn" href="https://instagram.com/__amandeepsingh" target="_blank" title="Instagram">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── CUSTOM CURSOR ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // ── SCROLL REVEAL ──
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ── PARALLAX HERO ──
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const heroContent = document.querySelector('.hero-content');
+      if (heroContent) {
+        heroContent.style.transform = `translateY(${y * 0.3}px)`;
+        heroContent.style.opacity = 1 - y / 500;
+      }
+    });
+
+    // ── BLACK WORD COLOR CYCLE ──
+    const blackWord = document.getElementById('blackWord');
+    const cycleColors = [
+      { color: '#ffffff', shadow: '0 0 40px rgba(255,255,255,0.4)' },
+      { color: '#c9a96e', shadow: '0 0 40px rgba(201,169,110,0.5)' },
+      { color: '#9b9bff', shadow: '0 0 40px rgba(155,155,255,0.5)' },
+      { color: '#ff6b6b', shadow: '0 0 40px rgba(255,107,107,0.5)' },
+      { color: '#6bffb8', shadow: '0 0 40px rgba(107,255,184,0.5)' },
+      { color: '#ffffff', shadow: '0 0 60px rgba(255,255,255,0.6)' },
+    ];
+    let colorIdx = 0;
+    function cycleBlack() {
+      colorIdx = (colorIdx + 1) % cycleColors.length;
+      blackWord.style.color = cycleColors[colorIdx].color;
+      blackWord.style.textShadow = cycleColors[colorIdx].shadow;
+    }
+    setInterval(cycleBlack, 3000);
+
+    // ── SMOKY CANVAS BACKGROUND ──
+    const canvas = document.createElement('canvas');
+    canvas.id = 'smokeCanvas';
+    canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.85;';
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    const ctx = canvas.getContext('2d');
+    let W, H;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Smoke particle colors — obsidian, onyx, charcoal, ash palette
+    const smokeColors = [
+      'rgba(55,50,65,',
+      'rgba(75,68,88,',
+      'rgba(90,82,105,',
+      'rgba(110,100,125,',
+      'rgba(130,120,148,',
+      'rgba(40,35,55,',
+      'rgba(95,88,112,',
+    ];
+
+    class SmokeParticle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * W;
+        this.y = H + Math.random() * 200;
+        this.radius = 120 + Math.random() * 220;
+        this.alpha = 0;
+        this.targetAlpha = 0.55 + Math.random() * 0.4;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = -(0.3 + Math.random() * 0.5);
+        this.color = smokeColors[Math.floor(Math.random() * smokeColors.length)];
+        this.life = 0;
+        this.maxLife = 300 + Math.random() * 300;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.005;
+      }
+      update() {
+        this.life++;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotSpeed;
+        this.radius += 0.3;
+        const progress = this.life / this.maxLife;
+        if (progress < 0.2) this.alpha = (progress / 0.2) * this.targetAlpha;
+        else if (progress > 0.7) this.alpha = ((1 - progress) / 0.3) * this.targetAlpha;
+        else this.alpha = this.targetAlpha;
+        if (this.life > this.maxLife) this.reset();
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, this.radius);
+        grad.addColorStop(0, this.color + this.alpha + ')');
+        grad.addColorStop(0.5, this.color + (this.alpha * 0.4) + ')');
+        grad.addColorStop(1, this.color + '0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const particles = Array.from({ length: 28 }, () => {
+      const p = new SmokeParticle();
+      p.y = Math.random() * H; // spread initial positions
+      p.life = Math.random() * p.maxLife;
+      return p;
+    });
+
+    function animateSmoke() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateSmoke);
+    }
+    animateSmoke();
+
+    // ── CARD TILT ──
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        card.style.transform = `perspective(1000px) rotateY(${x / 40}deg) rotateX(${-y / 40}deg) translateZ(10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateY(0) rotateX(0) translateZ(0)';
+      });
+    });
+  </script>
+</body>
+</html>
